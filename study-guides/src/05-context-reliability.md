@@ -34,6 +34,13 @@ This domain has the smallest weight, but it is a **primary domain in four of the
 | Tool results | Variable, often the biggest risk | Filter and paginate at the source. Clear stale results. Summarize via subagents. |
 | Output headroom | Reserved | Size `max_tokens` for the task |
 
+::: video
+**Watch**
+
+- [Ep 18: Why AI Agents Forget (Context Engineering)](https://www.youtube.com/watch?v=7kaJdZ7veDs&t=206s) (Peace Of Code, 43 min). *Start at 3:26; context window, attention curve, tool results as the silent context eater.*
+- [Claude Certified Architect Professional Ep 05: Prompt Engineering, Context Windows & Caching](https://www.youtube.com/watch?v=9JqzNnY7cxc&t=1226s) (Peace Of Code, 66 min). *Start at 20:26; context window management, lost in the middle.*
+:::
+
 ## 2. Keeping critical facts intact over long sessions
 
 A long session gets **compacted** (summarized) when it nears the window, and summaries can lose details: an exact refund amount, a customer's stated constraint, a decision already made. Techniques:
@@ -56,12 +63,26 @@ A long session gets **compacted** (summarized) when it nears the window, and sum
 | Subagents | Parallel exploration; isolating big reads; returning 1–2k-token summaries |
 | Fresh session + summary | A polluted, confused or off-track context |
 
+::: video
+**Watch**
+
+- [Ep 18: Why AI Agents Forget (Context Engineering)](https://www.youtube.com/watch?v=7kaJdZ7veDs&t=452s) (Peace Of Code, 43 min). *Start at 7:32; progressive summarisation, the case-facts method at 20:32.*
+- [Ep 19: Subagent Error Propagation & Context Management](https://www.youtube.com/watch?v=MqnElZw6NYk&t=1536s) (Peace Of Code, 42 min). *Start at 25:36; context degradation, scratchpad files, /compact.*
+- [Anthropic Workshop: Build Agents That Run for Hours (Ash Prabaker & Andrew Wilson)](https://www.youtube.com/watch?v=mR-WAvEPRwE) (AI Engineer, 75 min). *Why compaction alone doesn't stop drift and structured handoffs do.*
+:::
+
 ## 3. Just-in-time retrieval
 
 - **Don't preload everything.** Keep lightweight references (file paths, URLs, record IDs, queries) and **load the data with tools when it's needed**.
 - **Hybrid approach** (what Claude Code does): load a small amount of high-value context up front (CLAUDE.md), then explore on demand with Glob, Grep and Read.
 - **Large codebases:** explore the structure (Glob), locate symbols (Grep), read only the relevant files, and delegate broad searches to a read-only subagent that returns a summary. The model should *navigate* the code, not ingest all of it.
 - **Tool design supports this:** filtering, pagination, concise response formats, and returning identifiers that the model can expand later.
+
+::: video
+**Watch**
+
+- [Ep 09: Claude Built-in Tools Explained](https://www.youtube.com/watch?v=eh-xxQpfBBY&t=1466s) (Peace Of Code, 35 min). *Start at 24:26; the incremental exploration pattern; don't bulk-read large codebases.*
+:::
 
 ## 4. Prompt caching
 
@@ -106,6 +127,12 @@ resp = client.messages.create(
 print(resp.usage.cache_read_input_tokens, resp.usage.cache_creation_input_tokens)
 ```
 
+::: video
+**Watch**
+
+- [Claude Certified Architect Professional Ep 05: Prompt Engineering, Context Windows & Caching](https://www.youtube.com/watch?v=9JqzNnY7cxc&t=2016s) (Peace Of Code, 66 min). *Start at 33:36; caching, tracking spend, modular prompts, what breaks the cache.*
+:::
+
 ## 5. Rate limits, overloads and retries
 
 | Signal | Meaning | Response |
@@ -142,6 +169,13 @@ def call_with_backoff(fn, max_attempts=5, base=1.0, cap=30.0):
 client = anthropic.Anthropic(max_retries=0)  # we own retries here, so turn off SDK retries
 ```
 
+::: video
+**Watch**
+
+- [Rate Limits Explained: Claude, OpenAI & Gemini](https://www.youtube.com/watch?v=j-Dtp9705Bs) (Cloud Codes, 13 min). *Backoff, jitter, Retry-After.*
+- [Production-Ready Agents: Automatic Tool Retries with Exponential Backoff](https://www.youtube.com/watch?v=7tjAWFE55tM) (LangChain, 5 min). *LangChainJS example; the pattern carries over.*
+:::
+
 ## 6. Circuit breakers and graceful degradation
 
 **Circuit breaker:** stop calling a dependency that keeps failing, so failures don't cascade and you don't pile retries onto a struggling service.
@@ -160,6 +194,12 @@ client = anthropic.Anthropic(max_retries=0)  # we own retries here, so turn off 
 
 Never fail *silently*, and never fabricate to fill the gap.
 
+::: video
+**Watch**
+
+- [Circuit Breaker Pattern Explained: Timeouts, Retries and Fallbacks](https://www.youtube.com/watch?v=rvKKj7JU92g) (System Design Lab, 36 min). *General distributed-systems treatment, including half-open and fallbacks.*
+:::
+
 ## 7. Error propagation in multi-agent systems
 
 - Subagents should return **structured status**: `success | partial | failed`, an error category, what was tried, partial results and whether a retry is worthwhile.
@@ -168,12 +208,26 @@ Never fail *silently*, and never fabricate to fill the gap.
 - Agents are **stateful and errors compound**. Build **checkpoints** so a long run can **resume** from the last good state instead of restarting.
 - Log full traces (decisions, tool calls, errors) for observability. Debugging non-deterministic agents depends on them.
 
+::: video
+**Watch**
+
+- [Ep 19: Subagent Error Propagation & Context Management](https://www.youtube.com/watch?v=MqnElZw6NYk&t=112s) (Peace Of Code, 42 min). *Start at 1:52; silent subagent failures, partial results, escalation matrix.*
+- [Why Do Multi-Agent LLM Systems Fail? (with the UC Berkeley authors)](https://www.youtube.com/watch?v=kLpYU13cnbo) (Human Feedback Foundation, 53 min). *Research paper club.*
+:::
+
 ## 8. Escalation, ambiguity and human review
 
 - **Ambiguity:** ask one targeted clarifying question, or decompose, before any irreversible action. Don't guess on high-stakes parameters such as which account, which amount or which environment.
 - **Escalate** on observable triggers: policy thresholds, repeated failures, explicit requests, sensitive categories. Pass a **concise handoff summary** with the pinned facts.
 - **Human-review workflows:** route **low-confidence or failed-validation** items to a review queue with the evidence attached (source excerpt, extracted value, failed check). Sample a percentage of **passing** items for audit too, to catch silent errors. Feed reviewer corrections back as new examples or rules.
 - **Match the review intensity to the risk:** review 100% of high-value refunds, sample routine summaries.
+
+::: video
+**Watch**
+
+- [Ep 18: Why AI Agents Forget (Context Engineering)](https://www.youtube.com/watch?v=7kaJdZ7veDs&t=1636s) (Peace Of Code, 43 min). *Start at 27:16; escalation triggers and the "honor explicit requests" rule.*
+- [Ep 20: When AI Needs a Human](https://www.youtube.com/watch?v=tsIxzFg76Nw&t=110s) (Peace Of Code, 51 min). *Start at 1:50; the 97% trap, stratified sampling, field-level confidence.*
+:::
 
 ## 9. Provenance when combining sources
 
@@ -182,6 +236,13 @@ Never fail *silently*, and never fabricate to fill the gap.
 - **Conflicting sources:** surface the conflict explicitly, prefer the authoritative or newer source by stated rules, and don't silently average or pick one.
 - **Citation verification** can be its own pass (a citation agent, or a deterministic check), separate from synthesis.
 - Keep **untrusted content** labeled as data. Its instructions are not to be followed.
+
+::: video
+**Watch**
+
+- [Ep 20: When AI Needs a Human](https://www.youtube.com/watch?v=tsIxzFg76Nw&t=1680s) (Peace Of Code, 51 min). *Start at 28:00; claim–source mappings, stale data.*
+- [Ep 03: Subagent Context Passing & Session Management](https://www.youtube.com/watch?v=a2N6vKdQUfE&t=640s) (Peace Of Code, 33 min). *Start at 10:40; how attribution gets lost, conflicting sources.*
+:::
 
 # Exam traps (Domain 5)
 

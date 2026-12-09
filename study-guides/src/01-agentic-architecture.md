@@ -50,6 +50,13 @@ An agent is a model using tools in a loop, steered by feedback from its environm
 Iteration and budget caps are still correct as a **safety backstop** against runaway loops. They just aren't the mechanism that defines "done".
 :::
 
+::: video
+**Watch**
+
+- [Claude Certified Architect Full Course Ep 01: Agentic Loops & stop_reason](https://www.youtube.com/watch?v=ldqOnljDINc&t=1142s) (Peace Of Code, 49 min). *Start at 19:02; loop lifecycle, stop_reason, and the three exam anti-patterns at 44:34.*
+- [How Claude Code actually works: the agent loop, step by step](https://www.youtube.com/watch?v=XMRVjsIpCZM) (LearnThatStack, 9 min). *One prompt traced through the loop.*
+:::
+
 ## 2. Workflows vs. agents (Anthropic's "Building effective agents")
 
 - **Workflow**: LLM calls and tools orchestrated through *predefined code paths*. It is predictable, cheap and testable.
@@ -65,6 +72,13 @@ Iteration and budget caps are still correct as a **safety backstop** against run
 | **Evaluator–optimizer** | Generator ↔ evaluator loop | Clear evaluation criteria exist and iteration measurably helps (translation, search refinement) |
 
 Udacity's write-up also names topologies: **sequential**, **parallel** and **hub-and-spoke**. Hub-and-spoke is the coordinator–subagent model, where all communication goes through the hub.
+
+::: video
+**Watch**
+
+- [How We Build Effective Agents (Barry Zhang, Anthropic)](https://www.youtube.com/watch?v=D7_ipDqhtwk) (AI Engineer, 15 min). *The talk version of "Building effective agents".*
+- [Lessons from building agents on the Claude Platform](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=290s) (official Claude channel, 16 min). *Start at 4:50; dynamic workflows and multi-agent harnesses.*
+:::
 
 ## 3. Coordinator–subagent architecture
 
@@ -117,6 +131,14 @@ Put explicit rules in the coordinator prompt. Early systems started 50 subagents
 - For large artifacts such as code or long reports, subagents can **write to the filesystem and return a reference** (a path or ID). This avoids a lossy "game of telephone" through the coordinator.
 - Keep **provenance**: every claim carries its source, so the synthesis step can cite and resolve conflicts.
 
+::: video
+**Watch**
+
+- [Ep 02: Multi-Agent Systems & Coordinator Patterns](https://www.youtube.com/watch?v=ejPWvBcc_DU&t=234s) (Peace Of Code, 32 min). *Start at 3:54; hub-and-spoke, coordinator responsibilities, "subagents have no context" at 22:44.*
+- [Ep 03: Subagent Context Passing & Session Management](https://www.youtube.com/watch?v=a2N6vKdQUfE&t=84s) (Peace Of Code, 33 min). *Start at 1:24; briefing a blank-slate subagent, structured findings.*
+- [Claude Architect: Multi-Agent Orchestration](https://www.youtube.com/watch?v=vRYBG_R8JAI) (ExamPro, 2 h 9 min). *Deep dive on coordinator patterns, ported to the Agent SDK.*
+:::
+
 ## 4. Task decomposition
 
 A good decomposition produces subtasks that are:
@@ -128,6 +150,13 @@ A good decomposition produces subtasks that are:
 - **Reversible** where they mutate state, with a rollback path or a dry run first.
 
 Ambiguous requests should be **clarified or decomposed** before any action. A support agent faced with "fix my account" should identify which account and which issue before it calls write tools.
+
+::: video
+**Watch**
+
+- [Ep 05: PreToolUse, PostToolUse Hooks & Task Decomposition](https://www.youtube.com/watch?v=JJBcpwpsKzk&t=2222s) (Peace Of Code, 45 min). *Start at 37:02; prompt chaining vs. dynamic decomposition.*
+- [CMU AI Agents 2026, Lecture 5: Planning, Task Decomposition, and Multi-Agent Coordination](https://www.youtube.com/watch?v=S8v-dR4s29M) (Graham Neubig (CMU), 75 min). *University lecture; broader than the exam.*
+:::
 
 ## 5. Guardrails: hooks and programmatic enforcement
 
@@ -148,6 +177,12 @@ The core exam idea: **prompts are probabilistic, code is deterministic.**
 - An action agent can *draft* an email but not *send* it.
 - Writes go through one tool that validates and logs.
 
+::: video
+**Watch**
+
+- [Ep 05: PreToolUse, PostToolUse Hooks & Task Decomposition](https://www.youtube.com/watch?v=JJBcpwpsKzk&t=90s) (Peace Of Code, 45 min). *Start at 1:30; why prompts fail, hooks hands-on, prerequisite gates at 22:18.*
+:::
+
 ## 6. Bounded loops, escalation and human-in-the-loop
 
 - **Bounds:** max turns (`max_turns` in the SDK, `--max-turns` in the CLI), a budget cap (`max_budget_usd`), wall-clock timeouts and per-subagent tool-call budgets.
@@ -161,6 +196,13 @@ The core exam idea: **prompts are probabilistic, code is deterministic.**
 - **Make escalation a tool** (`escalate_to_human(reason, summary, customer_id)`) so it is structured, auditable and testable. A handoff should include a **summary** so the human doesn't have to re-read the transcript.
 - Don't rely on the model's self-reported "confidence score" as the *only* escalation trigger. It is not calibrated. Prefer **observable conditions** such as policy thresholds, failed verifications, error counts and explicit requests.
 
+::: video
+**Watch**
+
+- [Ep 18: Why AI Agents Forget (Context Engineering)](https://www.youtube.com/watch?v=7kaJdZ7veDs&t=1636s) (Peace Of Code, 43 min). *Start at 27:16; when to escalate, when not to, and the escalation decision framework.*
+- [Ep 20: When AI Needs a Human](https://www.youtube.com/watch?v=tsIxzFg76Nw&t=1236s) (Peace Of Code, 51 min). *Start at 20:36; handoff triggers and two exam anti-patterns.*
+:::
+
 ## 7. Sessions: resume, fork or start fresh
 
 | Situation | Choose | Why |
@@ -170,6 +212,12 @@ The core exam idea: **prompts are probabilistic, code is deterministic.**
 | Context is polluted, wrong or bloated, or it's a new unrelated task | **Fresh session** (optionally seeded with a written summary or notes file) | Stale context and context rot hurt more than they help |
 | Long task nearing context limits | **Compact**, or start fresh from a structured progress file | Keeps the essentials and drops the noise |
 
+::: video
+**Watch**
+
+- [Ep 03: Subagent Context Passing & Session Management](https://www.youtube.com/watch?v=a2N6vKdQUfE&t=1104s) (Peace Of Code, 33 min). *Start at 18:24; --resume, parallel exploration (forking), when to start fresh.*
+:::
+
 ## 8. Evaluating agents
 
 - Start small: about **20 realistic queries** surface most big problems early.
@@ -178,7 +226,21 @@ The core exam idea: **prompts are probabilistic, code is deterministic.**
 - Keep **human review**, because it catches edge cases that judges miss.
 - In production, agents are long-running and stateful. Use **checkpoints and resume**, and deploy carefully: Anthropic's "rainbow deployments" keep in-flight agents on the old version.
 
+::: video
+**Watch**
+
+- [Stop Vibe-Testing Your AI Agents: How to Actually Run Evals](https://www.youtube.com/watch?v=L6CLr1gjrUg) (Arize AI, 23 min). *Code, LLM-judge and human evals; capability vs. regression evals.*
+- [Tool, skill, or subagent? Decomposing an agent that outgrew its prompt](https://www.youtube.com/watch?v=mWvtOHlZM-I) (official Claude channel, 45 min). *Runs evals after every change to an agent.*
+:::
+
 # Code and config examples
+
+::: video
+**Watch**
+
+- [Ep 04: Multi-Agent System in Python & Claude SDK (hands-on)](https://www.youtube.com/watch?v=e7ijjK173zI) (Peace Of Code, 13 min). *Code walkthrough to run alongside the examples below.*
+- [Claude Agent SDK Full Workshop (Thariq Shihipar, Anthropic)](https://www.youtube.com/watch?v=TqC1qOfiVcQ) (AI Engineer, 1 h 52 min). *The SDK from the team that builds it.*
+:::
 
 ## Raw Messages API agent loop (Python)
 

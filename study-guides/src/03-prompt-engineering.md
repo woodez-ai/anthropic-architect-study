@@ -45,6 +45,13 @@ A production prompt is a **contract**, not a vibe. Anthropic's context-engineeri
 - **Put long documents first and the instructions or question after them** for long-context tasks. Wrap documents in tags (`<document>`) with metadata.
 - **Ask for quotes or evidence first** when extracting from long documents. It grounds the answer and makes it verifiable.
 
+::: video
+**Watch**
+
+- [Prompting 101 (Code w/ Claude)](https://www.youtube.com/watch?v=ysPbXH0LpIE) (official Anthropic channel, 24 min). *Anthropic's Applied AI team builds a production prompt step by step.*
+- [Ep 14: Prompt Engineering: Explicit Criteria & False Positives](https://www.youtube.com/watch?v=HqwULqy1egw) (Peace Of Code, 34 min). *Categorical criteria, severity levels, disabling noisy categories.*
+:::
+
 ## 2. Few-shot vs. chain-of-thought
 
 | Technique | Helps with | Costs | Use when |
@@ -57,6 +64,13 @@ A production prompt is a **contract**, not a vibe. Anthropic's context-engineeri
 - Use **canonical examples, not a laundry list of rules.** A few well-chosen examples beat 40 bullet-point edge cases.
 - **Extended thinking** (a `thinking` budget or effort setting) is the API-native chain of thought. For structured extraction you can let the model reason first, then produce the schema-bound output.
 - **Chain of thought does not fix format problems.** Few-shot examples and schemas do. **Few-shot does not fix reasoning errors**; thinking or decomposition does.
+
+::: video
+**Watch**
+
+- [Ep 15: Few-Shot Prompting Explained](https://www.youtube.com/watch?v=FbIcU6YFrhw) (Peace Of Code, 27 min). *Reasoning-driven examples, the 2–4 example rule.*
+- [Zero-Shot, Few-Shot & Chain of Thought Explained](https://www.youtube.com/watch?v=sZIV7em3JA8) (Prof. Ryan Ahmed, 10 min). *General primer.*
+:::
 
 ## 3. Structured output: three mechanisms
 
@@ -113,6 +127,12 @@ data = json.loads(resp.content[0].text)
 **A schema guarantees *shape*, not *truth*.** Structured outputs make every response parse, but they cannot stop the model from putting the wrong vendor name in a perfectly valid `vendor_name` string. Semantic errors need **semantic validation**: cross-checks, source-grounding checks and business rules, plus a retry with specific feedback. This distinction is one of the most commonly tested ideas in the domain.
 :::
 
+::: video
+**Watch**
+
+- [Ep 16: Structured Output & JSON Schema](https://www.youtube.com/watch?v=CaDaLn7DcQ0&t=426s) (Peace Of Code, 36 min). *Start at 7:06; tool_use for structured output, tool_choice, schema design.*
+:::
+
 ## 4. Validation-and-retry loops
 
 **Two validation layers:**
@@ -155,6 +175,13 @@ def extract_with_validation(doc: str, max_retries: int = 2) -> dict:
     return send_to_human_review(doc, data, errors)   # fail gracefully
 ```
 
+::: video
+**Watch**
+
+- [Ep 16: Structured Output & JSON Schema](https://www.youtube.com/watch?v=CaDaLn7DcQ0&t=1186s) (Peace Of Code, 36 min). *Start at 19:46; syntax vs. semantic errors, the self-correcting retry loop, when it fails.*
+- [Taming LLMs with Pydantic: Parsing, Validating, and Guarding Output (PyBay 2025)](https://www.youtube.com/watch?v=eIy2aBPIg2g) (SF Python, 11 min).
+:::
+
 ## 5. Batch processing (Message Batches API)
 
 | Property | Value |
@@ -183,6 +210,12 @@ for result in client.messages.batches.results(batch.id):
 
 **Decision rule:** if nobody is waiting on the answer (nightly extraction, backfills, offline evals, bulk classification, large-scale test generation), use **batches**. Cut cost further by putting the shared system prompt and examples first and **caching** them. If a user or a CI gate is waiting, use the regular synchronous API.
 
+::: video
+**Watch**
+
+- [Ep 17: Batch API & Multi-Pass Review](https://www.youtube.com/watch?v=BXs7QoLQxX0&t=316s) (Peace Of Code, 34 min). *Start at 5:16; batch vs. synchronous decision rule, custom_id.*
+:::
+
 ## 6. Multi-pass review designs
 
 - **Generate → critique → revise** (evaluator–optimizer). Works when there are *clear, explicit* criteria for the critic.
@@ -190,6 +223,12 @@ for result in client.messages.batches.results(batch.id):
 - **Independent verification.** A second call (or a deterministic check) verifies claims against the source, and does not just re-read its own output.
 - **Self-consistency / voting.** Run the same classification N times and take the majority, or flag disagreement for human review. It costs N×, so use it for high-stakes, low-volume decisions.
 - **LLM-as-judge** with a rubric and a clear scale for evaluating outputs at scale. Spot-check the judge against human labels.
+
+::: video
+**Watch**
+
+- [Ep 17: Batch API & Multi-Pass Review](https://www.youtube.com/watch?v=BXs7QoLQxX0&t=1246s) (Peace Of Code, 34 min). *Start at 20:46; the self-review trap, independent reviewers, depth-then-breadth.*
+:::
 
 # Exam traps (Domain 3)
 

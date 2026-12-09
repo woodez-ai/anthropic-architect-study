@@ -49,6 +49,12 @@ Claude decides **whether** and **which** tool to call almost entirely from each 
 **The proportionate fix for wrong tool selection is better descriptions.** When an agent confuses `get_customer` and `search_customers`, rewrite the descriptions so they are **distinct** and **cross-reference** each other. Do that **before** you add routing layers, classifiers, extra models or a pile of few-shot examples. Anthropic reports large gains from description rewrites alone, including one rewrite that cut task time by about 40%.
 :::
 
+::: video
+**Watch**
+
+- [Ep 06: Tool Descriptions & Tool Misrouting](https://www.youtube.com/watch?v=s1j1vTnCKns) (Peace Of Code, 24 min). *Description template, overlap, troubleshooting misrouting.*
+:::
+
 ## 2. Tool schema and granularity
 
 - **Workflow-level tools beat thin API wrappers.** One `schedule_meeting(attendees, duration, window)` beats `list_users` + `list_events` + `create_event`. One `get_customer_context(customer_id)` beats three separate getters. Fewer calls mean fewer errors and fewer tokens.
@@ -62,6 +68,13 @@ Claude decides **whether** and **which** tool to call almost entirely from each 
   - When you truncate, **say so** and say how to get more.
 - Use **`input_examples`** on complex tools if formats are tricky (each costs about 100–200 input tokens).
 - Mark tools with **MCP annotations**: `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`. Clients can use these to decide on confirmation prompts.
+
+::: video
+**Watch**
+
+- [Ep 06: Tool Descriptions & Tool Misrouting](https://www.youtube.com/watch?v=s1j1vTnCKns&t=886s) (Peace Of Code, 24 min). *Start at 14:46; splitting and naming tools.*
+- [Ep 07: Agent Error Handling & tool_choice](https://www.youtube.com/watch?v=eZj6FtTVV58&t=1396s) (Peace Of Code, 38 min). *Start at 23:16; the tool-overload problem, tool_choice at 29:28.*
+:::
 
 ## 3. Structured, actionable errors
 
@@ -89,6 +102,13 @@ The model reads your error and decides what to do next. Make the next step obvio
 - **Decide who owns retries.** Transient retries belong in the tool or client layer. Semantic retries belong to the orchestrator. Don't stack them.
 - In multi-agent systems, **propagate** structured errors upward, so the coordinator can decide to retry, reroute, degrade or escalate. Include the failing subagent, the tool and partial results.
 
+::: video
+**Watch**
+
+- [Ep 07: Agent Error Handling & tool_choice](https://www.youtube.com/watch?v=eZj6FtTVV58&t=200s) (Peace Of Code, 38 min). *Start at 3:20; isError, four categories of tool failure, structured error metadata.*
+- [Ep 19: Subagent Error Propagation & Context Management](https://www.youtube.com/watch?v=MqnElZw6NYk&t=368s) (Peace Of Code, 42 min). *Start at 6:08; vague vs. structured errors.*
+:::
+
 ## 4. Permission scoping and least privilege
 
 - Split tools by risk: `orders_get` (read) vs. `refund_issue` (write, capped) vs. no tool at all for account deletion (human only).
@@ -101,12 +121,26 @@ The model reads your error and decides what to do next. Make the next step obvio
   - `mcp__server__*` patterns scope whole servers.
 - **Indirect prompt injection.** Tool results (web pages, emails, tickets) are *untrusted data*. Keep them in `tool_result` blocks, and don't give an agent that reads untrusted content high-privilege write tools without a gate.
 
+::: video
+**Watch**
+
+- [Ep 07: Agent Error Handling & tool_choice](https://www.youtube.com/watch?v=eZj6FtTVV58&t=1702s) (Peace Of Code, 38 min). *Start at 28:22; scoped access example.*
+- [Ep 02: Multi-Agent Systems & Coordinator Patterns](https://www.youtube.com/watch?v=ejPWvBcc_DU&t=932s) (Peace Of Code, 32 min). *Start at 15:32; per-subagent tool permission matrix.*
+:::
+
 ## 5. Distributing tools across agents
 
 - **Too many tools degrades selection** and burns context on tool definitions. A few dozen overlapping tools on one agent is a classic failure.
 - **Split by specialty:** a billing subagent with billing tools, a shipping subagent with shipping tools, and a coordinator with routing plus delegation.
 - Alternatively, use **deferred loading or tool search**, so tool definitions load on demand (for example `defer_loading` on large tool catalogs).
 - Give each subagent **only** the tools its task requires: smaller surface, better selection, safer.
+
+::: video
+**Watch**
+
+- [Tool, skill, or subagent? Decomposing an agent that outgrew its prompt](https://www.youtube.com/watch?v=mWvtOHlZM-I) (official Claude channel, 45 min). *Decision framework for where logic belongs.*
+- [Ep 07: Agent Error Handling & tool_choice](https://www.youtube.com/watch?v=eZj6FtTVV58&t=1396s) (Peace Of Code, 38 min). *Start at 23:16; why one agent with too many tools misroutes.*
+:::
 
 ## 6. MCP architecture
 
@@ -169,6 +203,14 @@ claude mcp add --transport http --scope project billing https://mcp.example.com/
 - In the **Agent SDK**: `mcp_servers={"crm": {"type": "stdio", "command": "python", "args": ["crm_server.py"]}}`, or in-process with `create_sdk_mcp_server(...)`. Allow tools with `allowed_tools=["mcp__crm__customers_lookup"]`.
 - **Claude Code scopes:** local (the default; private to you in this project), **project** (`.mcp.json`, shared; approval required), user (all projects).
 
+::: video
+**Watch**
+
+- [MCP 201 (David Soria Parra, Code w/ Claude)](https://www.youtube.com/watch?v=HNzH5Us1Rvg) (official Anthropic channel, 26 min). *From MCP's co-creator.*
+- [Building with MCP and the Claude API](https://www.youtube.com/watch?v=aZLr962R6Ag&t=860s) (official Anthropic channel, 25 min). *Start at 14:20; best practices for managing context and tools.*
+- [Ep 08: MCP Servers, Config, Cline & More](https://www.youtube.com/watch?v=IVUxGTxSuH8&t=516s) (Peace Of Code, 89 min). *Start at 8:36; architecture, MCP Inspector, .mcp.json, resources.*
+:::
+
 ## 7. Built-in tools (Claude Code / Agent SDK)
 
 | Tool | Purpose | Notes |
@@ -183,6 +225,12 @@ claude mcp add --transport http --scope project billing https://mcp.example.com/
 | **Agent** (alias Task) | Start a subagent | Context isolation |
 
 **Exploring an unfamiliar codebase** (Developer Productivity scenario): start with **Glob** for structure and **Grep** for entry points and symbols, then **Read** the specific files. Load context **just in time** rather than reading everything. Delegate broad searches to a read-only **Explore** subagent that returns a summary. Use **CLAUDE.md** for the facts every session needs.
+
+::: video
+**Watch**
+
+- [Ep 09: Claude Built-in Tools Explained](https://www.youtube.com/watch?v=eh-xxQpfBBY) (Peace Of Code, 35 min). *Grep vs. Glob, Read/Write/Edit, the Edit fallback.*
+:::
 
 # Exam traps (Domain 4)
 

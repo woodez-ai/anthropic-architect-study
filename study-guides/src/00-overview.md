@@ -132,6 +132,13 @@ This plan assumes you already use Claude and Claude Code regularly, at roughly 6
 - **Claude Code docs** (code.claude.com/docs): memory (CLAUDE.md), settings, permissions, permission modes, hooks, sub-agents, skills, headless, GitHub Actions, MCP, and the Agent SDK.
 - **Claude API docs** (platform.claude.com/docs): tool use, handling stop reasons, structured outputs, prompt caching, batch processing, errors, rate limits.
 - **Anthropic engineering posts**: "Building effective agents", "How we built our multi-agent research system", "Writing effective tools for agents", "Effective context engineering for AI agents".
+- **Video courses** (YouTube). Each core-concept section in guides 1–5 ends with a **Watch** box linking videos for that topic, with start times for the relevant chapter. The full series those boxes draw on most:
+    - [Claude Certified Architect – Full Course](https://www.youtube.com/playlist?list=PLviC8AFqAj5A9MHkRIn2fU5Ac2lEdJxNf) (Peace Of Code, 20 episodes plus practice-question sets). Its episodes follow the exam's task statements closely.
+    - [Exam Questions Solved: Exam Traps](https://www.youtube.com/watch?v=-NymqBcFy6E) (Peace Of Code, 60 min), and three [practice-question sets](https://www.youtube.com/watch?v=wSBrOlFyWQ0) (Nov 2026).
+    - [Claude Architect Foundations Prep Guide](https://www.youtube.com/watch?v=TTtRsrWxDds) (ExamPro, 21 min).
+    - Official talks: [Prompting 101](https://www.youtube.com/watch?v=ysPbXH0LpIE), [Claude Code best practices](https://www.youtube.com/watch?v=gv0WHhKelSE) and [MCP 201](https://www.youtube.com/watch?v=HNzH5Us1Rvg) from Code w/ Claude, and [How We Build Effective Agents](https://www.youtube.com/watch?v=D7_ipDqhtwk).
+
+  Community videos are not Anthropic material. Where a video and the docs disagree, trust the docs.
 
 # Sources used for this guide set
 
