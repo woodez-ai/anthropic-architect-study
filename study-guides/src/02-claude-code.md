@@ -48,6 +48,14 @@ CLAUDE.md is plain Markdown that Claude Code loads into context **at session sta
 - **Huge reference docs.** Link or import them on demand, or use path-scoped rules.
 :::
 
+::: video
+**Watch**
+
+- [Ep 10: CLAUDE.md Hierarchy & Config Rules](https://www.youtube.com/watch?v=qIee1aqSAwY&t=164s) (Peace Of Code, 31 min). *Start at 2:44; the three-level hierarchy, @import at 16:00, /memory at 27:30.*
+- [Claude Code best practices (Cal Rueb, Code w/ Claude)](https://www.youtube.com/watch?v=gv0WHhKelSE) (official Anthropic channel, 25 min).
+- [Rethinking Claude Code Best Practices (Lydia Hallie, Anthropic)](https://www.youtube.com/watch?v=vlfCjWuv4es) (AI Engineer, 17 min). *What to keep and drop in your setup for current models.*
+:::
+
 ## 2. Path-specific rules (`.claude/rules/`)
 
 Every `.md` file under `.claude/rules/` is discovered recursively.
@@ -67,6 +75,12 @@ paths:
 ```
 
 Use path rules when conventions differ by area: API vs. UI, tests vs. source, migrations. They beat a giant root CLAUDE.md because they load *just in time*. User-level rules live in `~/.claude/rules/`.
+
+::: video
+**Watch**
+
+- [Ep 10: CLAUDE.md Hierarchy & Config Rules](https://www.youtube.com/watch?v=qIee1aqSAwY&t=1154s) (Peace Of Code, 31 min). *Start at 19:14; .claude/rules directory and glob patterns.*
+:::
 
 ## 3. Skills and custom slash commands
 
@@ -107,6 +121,13 @@ Current branch state: !`git status --short`
 | A must-always-happen or must-never-happen rule | **Hook** or **permission rule** |
 | A specialist with its own context and tool limits | **Subagent** (`.claude/agents/`) |
 | An external system (DB, Jira, browser) | **MCP server** |
+
+::: video
+**Watch**
+
+- [Ep 11: Custom Slash Commands & Skills](https://www.youtube.com/watch?v=v3tMqTmgg2Q) (Peace Of Code, 33 min). *Scopes, SKILL.md anatomy, context: fork at 18:34.*
+- [Claude Skills clearly explained in under 10 minutes](https://www.youtube.com/watch?v=DB_t1v4xOfQ) (DigitalOcean, 8 min). *Building a skill from scratch.*
+:::
 
 ## 4. Hooks
 
@@ -174,6 +195,13 @@ fi
 exit 0
 ```
 
+::: video
+**Watch**
+
+- [Ep 05: PreToolUse, PostToolUse Hooks & Task Decomposition](https://www.youtube.com/watch?v=JJBcpwpsKzk&t=346s) (Peace Of Code, 45 min). *Start at 5:46; what hooks are, PostToolUse and PreToolUse hands-on.*
+- [I'm HOOKED on Claude Code Hooks: Advanced Agentic Coding](https://www.youtube.com/watch?v=J5B9UGTuNoM) (IndyDevDan, 30 min). *July 2025; the hook event list has grown since, so check the docs.*
+:::
+
 ## 5. Settings, permissions and permission modes
 
 **Settings files and precedence (highest first):**
@@ -221,12 +249,26 @@ Syntax examples:
 
 Switch modes with **Shift+Tab** (cycling default → acceptEdits → plan), with `--permission-mode <mode>`, or with `permissions.defaultMode` in settings.
 
+::: video
+**Watch**
+
+- [How Claude Code actually works: the agent loop, step by step](https://www.youtube.com/watch?v=XMRVjsIpCZM&t=422s) (LearnThatStack, 9 min). *Start at 7:02; permissions: who decides what runs.*
+- [Beyond the basics with Claude Code](https://www.youtube.com/watch?v=tuY2ChJIx48) (official Claude channel, 47 min). *CLAUDE.md, MCP, skills, and using auto mode safely.*
+:::
+
 ## 6. Plan mode vs. direct execution, and iterative refinement
 
 - **Use plan mode** for multi-file changes, architectural decisions, unfamiliar codebases, ambiguous requirements and risky migrations. You review and correct the plan *before* any edits, which is cheap; fixing bad edits is expensive.
 - **Skip plan mode** for small, well-specified changes ("rename this variable", "fix this typo", a one-function bug with a clear repro).
 - **Iterative refinement loop:** explore → plan → implement → **verify** (tests, typecheck, screenshot) → commit. Give Claude a **verification target** such as a test, an expected output or a mock. That is the single biggest quality lever.
 - Course-correct early: interrupt with **Esc**, use `/rewind` to go back to checkpoints, use `/clear` between unrelated tasks to avoid context pollution, and use `/compact` with instructions in long sessions.
+
+::: video
+**Watch**
+
+- [The Explore → Plan → Code → Commit workflow in Claude Code](https://www.youtube.com/watch?v=xJQuF02NAK8) (official Claude channel, 3 min).
+- [Ep 12: Plan Mode vs Execute](https://www.youtube.com/watch?v=q-n1cut5e7c&t=90s) (Peace Of Code, 51 min). *Start at 1:30; decision tree, demo build, iterative refinement patterns at 42:18.*
+:::
 
 ## 7. Headless mode and CI/CD
 
@@ -272,6 +314,13 @@ jq '.structured_output.findings' review.json
 - **Reduce noise.** Instruct it to report only high-confidence issues, give explicit review criteria, and run multiple focused passes (security, correctness, style) instead of one "find everything" pass.
 - For **large-scale test generation**, run per-file or per-module jobs in parallel, each scoped and verified by actually running the tests.
 
+::: video
+**Watch**
+
+- [Ep 13: Claude Code CI/CD Pipelines](https://www.youtube.com/watch?v=GWCnDhgH840&t=342s) (Peace Of Code, 31 min). *Start at 5:42; -p, machine-readable output, session isolation.*
+- [Claude Code + GitHub Actions](https://www.youtube.com/watch?v=L_WFEgry87M) (official Anthropic channel, short demo). *May 2025.*
+:::
+
 ## 8. Team configuration: what to commit
 
 | Commit (team) | Keep personal (gitignored) |
@@ -290,6 +339,13 @@ jq '.structured_output.findings' review.json
 For example: `claude mcp add --transport http --scope project github https://api.githubcopilot.com/mcp/`.
 
 Org-wide enforcement uses **managed settings**: managed CLAUDE.md, permission deny rules, `allowManagedHooksOnly`, and an MCP allowlist.
+
+::: video
+**Watch**
+
+- [Ep 10: CLAUDE.md Hierarchy & Config Rules](https://www.youtube.com/watch?v=qIee1aqSAwY&t=500s) (Peace Of Code, 31 min). *Start at 8:20; project-level vs. user-level config.*
+- [Ep 08: MCP Servers, Config, Cline & More](https://www.youtube.com/watch?v=IVUxGTxSuH8&t=3666s) (Peace Of Code, 89 min). *Start at 1:01:06; .mcp.json vs. .claude.json, environment variables.*
+:::
 
 # Exam traps (Domain 2)
 
