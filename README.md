@@ -25,3 +25,39 @@ Sources are Markdown in `study-guides/src/`. To rebuild, you need `pandoc` and G
 ```
 
 The official exam guide (Anthropic Partner Academy) requires a partner login and was not used directly. Compare its task statements against these guides.
+
+## Turning photographed notes into a PDF (`notes-to-pdf` skill)
+
+This repo includes a [Claude Code](https://claude.com/claude-code) project skill, [`.claude/skills/notes-to-pdf/`](.claude/skills/notes-to-pdf/SKILL.md). It turns a folder of photographed or scanned note pages into one PDF that is easy to read, with:
+
+- a cover page with author credit
+- a clickable table of contents
+- one chapter per question, with numbered sections, tables and Key Takeaways boxes
+- each diagram redrawn as a clean vector graphic
+
+**You need:** Claude Code, Google Chrome (in `/Applications`) and Python 3. The skill installs `pypdfium2` and `pillow` into a temporary virtual environment. It uses them to render the finished pages and check them.
+
+**To use it:**
+
+1. Put the images in a folder of their own, in page order. For example, `study-guides/study-guide-page-images/part3/`.
+2. Start Claude Code in this repo and ask, for example:
+   > make a PDF from the images in study-guides/study-guide-page-images/part3
+   
+   You can also type `/notes-to-pdf`.
+3. Answer Claude's setup questions. The recommended answers are marked:
+   - **Privacy:** private copy, never committed.
+   - **Diagrams:** redrawn cleanly, or cropped photos.
+   - **Text:** faithful with typos fixed, or expanded.
+4. Claude then:
+   - transcribes each page into `study-guides/private/<name>/pages/p<NN>.py`
+   - builds the PDF and renders every page to check its layout
+   - uploads the PDF to the "Anthropic Study" Google Drive folder
+   - reports any parts of the original that were illegible or contained errors
+
+**To rebuild after editing a page:**
+
+```bash
+cd study-guides/private/<name> && python3 -I build.py
+```
+
+**Privacy:** if the notes are someone else's work, keep them out of this public repo. Make sure `.git/info/exclude` lists `study-guides/private/` and `study-guides/study-guide-page-images/` (the skill checks this). Then neither the images nor the generated PDFs can be committed. The cover's title and credit text come from `book.json` in the output folder.
