@@ -61,3 +61,22 @@ cd study-guides/private/<name> && python3 -I build.py
 ```
 
 **Privacy:** if the notes are someone else's work, keep them out of this public repo. Make sure `.git/info/exclude` lists `study-guides/private/` and `study-guides/study-guide-page-images/` (the skill checks this). Then neither the images nor the generated PDFs can be committed. The cover's title and credit text come from `book.json` in the output folder.
+
+## Auto-uploading new PDFs to Google Drive (hook)
+
+[`.claude/settings.json`](.claude/settings.json) registers a Claude Code `PostToolUse` hook that runs [`.claude/hooks/pdf-drive-sync.sh`](.claude/hooks/pdf-drive-sync.sh) after each command Claude runs. When a PDF under `study-guides/` has been created or rebuilt since the last check, the hook asks Claude to upload it to your Google Drive folder with the Google Drive connector:
+
+- If a same-named file with the same size is already there, Claude skips it.
+- Otherwise Claude uploads the new file and moves the old copy to the trash.
+
+The hook does nothing until you opt in. To turn it on, connect the Google Drive connector in Claude, then put your folder's ID (the last part of its Drive URL) in your git-ignored `.claude/settings.local.json`:
+
+```json
+{ "env": { "PDF_DRIVE_FOLDER_ID": "<your-folder-id>" } }
+```
+
+**Notes:**
+
+- The hook keeps its state in `.git/pdf-drive-sync.stamp`. On the first run it only starts tracking, so existing PDFs aren't uploaded.
+- It only notices PDFs built while Claude is running commands. A build you run in your own terminal is picked up after Claude's next command.
+- The connector can't overwrite a file in place, so each updated PDF gets a new Drive link.
